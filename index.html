@@ -1,0 +1,695 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>24 jours d'amour pour ma Maman</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #f9f4e8, #b7d0c4);
+    color: #244b40;
+    font-family: Georgia, serif;
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(25px, 6vw, 42px);
+}
+
+.subtitle {
+    font-style: italic;
+    font-size: 18px;
+}
+
+.calendrier {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 680px;
+    margin: 25px auto;
+}
+
+.case {
+    aspect-ratio: 1;
+    border: 2px solid #bd9956;
+    border-radius: 14px;
+    background: #f5eedb;
+    color: #244b40;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 10px #244b4022;
+    transition: transform 0.2s;
+}
+
+.case:nth-child(3n) {
+    background: #315c4d;
+    color: white;
+}
+
+.case:nth-child(5n) {
+    background: #e5c58b;
+    color: #244b40;
+}
+
+.case:hover {
+    transform: scale(1.05);
+}
+
+.numero {
+    display: block;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.emoji {
+    display: block;
+    font-size: 27px;
+}
+
+.statut {
+    display: block;
+    font-size: 11px;
+}
+
+.ouverte {
+    background: white !important;
+    color: #244b40 !important;
+}
+
+#fenetre {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #142f2999;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.surprise {
+    background: #fffbef;
+    border: 2px solid #bd9956;
+    border-radius: 20px;
+    padding: 25px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px #0004;
+    animation: apparition 0.3s ease;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#icone {
+    font-size: 45px;
+}
+
+#photo {
+    max-width: 100%;
+    max-height: 45vh;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 3px solid #bd9956;
+}
+
+#message, #reponse {
+    white-space: pre-line;
+    line-height: 1.7;
+    font-size: 17px;
+}
+
+.bouton {
+    background: #315c4d;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 12px 22px;
+    margin: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.progression {
+    max-width: 400px;
+    height: 8px;
+    background: #ffffff77;
+    border-radius: 10px;
+    margin: 15px auto;
+    overflow: hidden;
+}
+
+#barre {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #315c4d, #bd9956);
+}
+
+.flocon {
+    position: fixed;
+    top: -30px;
+    color: white;
+    pointer-events: none;
+    animation: tomber linear infinite;
+}
+
+@keyframes tomber {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+footer {
+    margin: 25px 0;
+    font-style: italic;
+}
+
+.test {
+    font-size: 13px;
+    margin: 25px;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    .calendrier {
+        gap: 7px;
+    }
+
+    .numero {
+        font-size: 24px;
+    }
+
+    .emoji {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flocon {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div style="font-size:55px">✨ 🎄 ✨</div>
+
+<h1>24 jours d'amour pour ma Maman</h1>
+
+<p class="subtitle">
+    Un peu de tendresse chaque jour jusqu'à Noël
+</p>
+
+<p>Du 1er au 24 décembre 2026</p>
+
+<p id="compteur">0 / 24 surprises découvertes</p>
+
+<div class="progression">
+    <div id="barre"></div>
+</div>
+
+<div id="calendrier" class="calendrier"></div>
+
+<div id="fenetre">
+    <div class="surprise">
+
+        <div id="icone"></div>
+
+        <h2 id="titre"></h2>
+
+        <img id="photo" alt="Souvenir de famille" hidden>
+
+        <p id="message"></p>
+
+        <button id="boutonReponse"
+                class="bouton"
+                onclick="voirReponse()"
+                hidden>
+            Découvrir la réponse
+        </button>
+
+        <p id="reponse"></p>
+
+        <button class="bouton" onclick="fermerCase()">
+            Refermer ❤️
+        </button>
+
+    </div>
+</div>
+
+<footer>
+    ✨ Une petite pensée de ta fille chaque jour ✨
+    <p>Avec tout mon amour, ta fille ❤️</p>
+</footer>
+
+<div class="test">
+    <label>
+        <input type="checkbox"
+               id="modeTest"
+               onchange="afficherCalendrier()">
+        Mode test : ouvrir toutes les cases
+    </label>
+</div>
+
+<script>
+
+const surprises = [
+
+{
+    emoji: "💌",
+    titre: "Ma maman adorée",
+    message: `Ce calendrier est mon petit cadeau pour toi.
+
+Chaque jour, je veux te rappeler combien je t'aime.`
+},
+
+{
+    emoji: "❤️",
+    titre: "Ma chance",
+    message: `Quelle chance j'ai de t'avoir comme maman.
+
+Merci pour tout ce que tu fais pour moi.`
+},
+
+{
+    emoji: "📸",
+    titre: "Papa et son assistant",
+    photo: "photo-papa.jpg",
+    message: `Même Papa a besoin d'un assistant à quatre pattes !
+
+Impossible de ne pas sourire devant cette photo.`
+},
+
+{
+    emoji: "💕",
+    titre: "Toujours ensemble",
+    message: `Même quand nous ne sommes pas ensemble, tu occupes une place immense dans mon cœur.`
+},
+
+{
+    emoji: "🧩",
+    titre: "Une devinette",
+    message: "Qu'est-ce qui a des dents mais ne mord jamais ?",
+    reponse: "Un peigne !"
+},
+
+{
+    emoji: "💗",
+    titre: "Merci Maman",
+    message: `Merci pour tes conseils, tes câlins et toutes tes petites attentions.`
+},
+
+{
+    emoji: "📸",
+    titre: "Une boule de douceur",
+    photo: "photo-chat-1.jpg",
+    message: `Notre chat a bien compris comment profiter de la vie : dormir et se faire aimer !`
+},
+
+{
+    emoji: "💌",
+    titre: "Mon refuge",
+    message: `Avec toi, je sais que je peux être moi-même.
+
+Merci de m'aimer telle que je suis.`
+},
+
+{
+    emoji: "😂",
+    titre: "Un sourire",
+    message: "Que dit un sapin en retard ?",
+    reponse: "Je vais encore me faire enguirlander !"
+},
+
+{
+    emoji: "❤️",
+    titre: "Pour toujours",
+    message: `Les années passent, mais je resterai toujours ta fille qui t'aime.`
+},
+
+{
+    emoji: "📸",
+    titre: "Votre belle histoire",
+    photo: "photo-mariage.jpg",
+    message: `Une belle photo du mariage de mes parents.
+
+Je vous souhaite encore tant de moments heureux ensemble.`
+},
+
+{
+    emoji: "💕",
+    titre: "Une maman en or",
+    message: `J'espère pouvoir te rendre un peu de tout le bonheur que tu m'apportes.`
+},
+
+{
+    emoji: "💗",
+    titre: "Un câlin",
+    message: `Si je pouvais être près de toi maintenant, je te serrerais très fort dans mes bras.`
+},
+
+{
+    emoji: "📸",
+    titre: "Champion de la sieste",
+    photo: "photo-chat-2.jpg",
+    message: `Notre chat nous donne une leçon de détente.
+
+À quand notre prochaine sieste ?`
+},
+
+{
+    emoji: "🧩",
+    titre: "Petite énigme",
+    message: "Qu'est-ce qui t'appartient mais que les autres utilisent plus que toi ?",
+    reponse: "Ton prénom !"
+},
+
+{
+    emoji: "💌",
+    titre: "Nos petits bonheurs",
+    message: `J'aime nos conversations, nos rires et ces petits moments qui n'appartiennent qu'à nous.`
+},
+
+{
+    emoji: "❤️",
+    titre: "Je suis fière de toi",
+    message: `Je suis fière d'être ta fille.
+
+Je veux que tu saches à quel point tu comptes pour moi.`
+},
+
+{
+    emoji: "📸",
+    titre: "Souvenir avec ma sœur",
+    photo: "photo-soeur.jpg",
+    message: `Un souvenir de 2012 qui me fait rire !
+
+Les photos de notre enfance sont de vrais petits trésors.`
+},
+
+{
+    emoji: "💕",
+    titre: "Un vœu pour toi",
+    message: `Je te souhaite autant de bonheur que tu en donnes autour de toi.`
+},
+
+{
+    emoji: "😂",
+    titre: "La blague du jour",
+    message: "Pourquoi les poissons ne jouent-ils pas au tennis ?",
+    reponse: "Parce qu'ils ont peur du filet !"
+},
+
+{
+    emoji: "💗",
+    titre: "Mon trésor",
+    message: `Aucun cadeau ne pourrait remplacer les moments passés avec toi.`
+},
+
+{
+    emoji: "💌",
+    titre: "Je serai là",
+    message: `À mon tour, je veux être là pour toi, dans les bons moments comme dans les moins faciles.`
+},
+
+{
+    emoji: "❤️",
+    titre: "Demain Noël",
+    message: `Ce soir, je pense à toi et à tous les beaux souvenirs que nous avons encore à créer.`
+},
+
+{
+    emoji: "📸",
+    titre: "Joyeux Noël Maman",
+    photo: "photo-famille.jpg",
+    message: `Ma maman adorée,
+
+Merci pour ton amour, ta présence et tous les souvenirs que nous partageons.
+
+Cette photo avec mon neveu me rappelle combien notre famille est précieuse.
+
+Je souhaite que nous ayons encore des années de rires, de câlins et de complicité.
+
+Peu importe où la vie nous mène, tu auras toujours une place immense dans mon cœur.
+
+Joyeux Noël, Maman. Je t'aime infiniment.
+
+Ta fille qui t'aime ❤️`
+}
+
+];
+
+const ordre = [
+    12, 3, 19, 7,
+    1, 16, 22, 10,
+    5, 14, 8, 21,
+    17, 4, 23, 11,
+    2, 20, 6, 15,
+    9, 13, 18, 24
+];
+
+const decorations = [
+    "🎁", "⭐", "🤍", "❄️",
+    "🎄", "🔔", "✨", "❤️"
+];
+
+let ouvertes = [];
+
+try {
+    const sauvegarde = JSON.parse(
+        localStorage.getItem("maman-amour-2026") || "[]"
+    );
+
+    if (Array.isArray(sauvegarde)) {
+        ouvertes = [...new Set(sauvegarde.filter(
+            n => Number.isInteger(n) && n >= 1 && n <= 24
+        ))];
+    }
+} catch (erreur) {
+    ouvertes = [];
+}
+
+let surpriseActuelle = null;
+
+function jourDisponible() {
+    const maintenant = new Date();
+    const debut = new Date(2026, 11, 1);
+    const fin = new Date(2026, 11, 24);
+
+    if (maintenant < debut) return 0;
+    if (maintenant >= fin) return 24;
+
+    return maintenant.getDate();
+}
+
+function modeTest() {
+    return document.getElementById("modeTest").checked;
+}
+
+function afficherCalendrier() {
+
+    const calendrier = document.getElementById("calendrier");
+
+    calendrier.innerHTML = "";
+
+    const jour = jourDisponible();
+
+    ordre.forEach((numero, index) => {
+
+        const bouton = document.createElement("button");
+
+        bouton.type = "button";
+        bouton.className = "case";
+
+        const estOuverte = ouvertes.includes(numero);
+
+        if (estOuverte) {
+            bouton.classList.add("ouverte");
+        }
+
+        const emoji = estOuverte
+            ? surprises[numero - 1].emoji
+            : decorations[index % decorations.length];
+
+        const statut = estOuverte
+            ? "✓ Ouverte"
+            : numero <= jour || modeTest()
+                ? "Ouvre-moi !"
+                : "🔒";
+
+        bouton.innerHTML = `
+            <span class="emoji">${emoji}</span>
+            <span class="numero">${numero}</span>
+            <span class="statut">${statut}</span>
+        `;
+
+        bouton.addEventListener("click", function() {
+            ouvrirCase(numero);
+        });
+
+        calendrier.appendChild(bouton);
+    });
+
+    document.getElementById("compteur").textContent =
+        ouvertes.length + " / 24 surprises découvertes";
+
+    document.getElementById("barre").style.width =
+        (ouvertes.length / 24 * 100) + "%";
+}
+
+function ouvrirCase(numero) {
+
+    const disponible =
+        numero <= jourDisponible() || modeTest();
+
+    const photo = document.getElementById("photo");
+
+    photo.hidden = true;
+    photo.removeAttribute("src");
+
+    document.getElementById("reponse").textContent = "";
+    document.getElementById("boutonReponse").hidden = true;
+
+    surpriseActuelle = null;
+
+    if (!disponible) {
+
+        document.getElementById("icone").textContent = "🔒";
+
+        document.getElementById("titre").textContent =
+            "Encore un peu de patience !";
+
+        document.getElementById("message").textContent =
+            "Ma petite Maman, ta surprise t'attend le "
+            + numero + " décembre. Je t'aime ❤️";
+
+    } else {
+
+        surpriseActuelle = surprises[numero - 1];
+
+        document.getElementById("icone").textContent =
+            surpriseActuelle.emoji;
+
+        document.getElementById("titre").textContent =
+            surpriseActuelle.titre;
+
+        document.getElementById("message").textContent =
+            surpriseActuelle.message;
+
+        if (surpriseActuelle.photo) {
+            photo.src = surpriseActuelle.photo;
+            photo.hidden = false;
+        }
+
+        if (surpriseActuelle.reponse) {
+            document.getElementById("boutonReponse").hidden = false;
+        }
+
+        if (!modeTest() && !ouvertes.includes(numero)) {
+
+            ouvertes.push(numero);
+
+            try {
+                localStorage.setItem(
+                    "maman-amour-2026",
+                    JSON.stringify(ouvertes)
+                );
+            } catch (erreur) {
+                // Fonctionne même sans sauvegarde.
+            }
+        }
+
+        afficherCalendrier();
+    }
+
+    document.getElementById("fenetre").style.display = "flex";
+}
+
+function voirReponse() {
+
+    if (surpriseActuelle && surpriseActuelle.reponse) {
+
+        document.getElementById("reponse").textContent =
+            surpriseActuelle.reponse;
+
+        document.getElementById("boutonReponse").hidden = true;
+    }
+}
+
+function fermerCase() {
+    document.getElementById("fenetre").style.display = "none";
+}
+
+document.getElementById("fenetre").addEventListener(
+    "click",
+    function(e) {
+        if (e.target === this) {
+            fermerCase();
+        }
+    }
+);
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        fermerCase();
+    }
+});
+
+// Flocons de neige animés.
+
+for (let i = 0; i < 30; i++) {
+
+    const flocon = document.createElement("div");
+
+    flocon.className = "flocon";
+    flocon.textContent = "❄";
+
+    flocon.style.left = Math.random() * 100 + "vw";
+
+    flocon.style.fontSize =
+        (10 + Math.random() * 18) + "px";
+
+    flocon.style.animationDuration =
+        (6 + Math.random() * 10) + "s";
+
+    flocon.style.animationDelay =
+        (-Math.random() * 15) + "s";
+
+    document.body.appendChild(flocon);
+}
+
+afficherCalendrier();
+
+setInterval(afficherCalendrier, 60000);
+
+</script>
+
+</body>
+</html>
